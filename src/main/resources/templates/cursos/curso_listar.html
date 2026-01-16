@@ -1,0 +1,166 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listado de Cursos</title>
+    <style>
+        /* Estilos generales */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f2f5;
+            margin: 20px;
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            color: #007bff;
+            margin-bottom: 30px;
+        }
+
+        /* Formulario de filtro */
+        form {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        select, button {
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+
+        button {
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Tabla */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #007bff;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tr:hover {
+            background-color: #e6f0ff;
+        }
+
+        td[colspan] {
+            text-align: center;
+            font-style: italic;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+            th {
+                display: none;
+            }
+            tr {
+                margin-bottom: 15px;
+                background-color: #fff;
+                box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+                border-radius: 5px;
+                padding: 10px;
+            }
+            td {
+                padding-left: 50%;
+                position: relative;
+            }
+            td::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 15px;
+                font-weight: bold;
+                text-transform: uppercase;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<h1>Listado de cursos por carrera</h1>
+
+<!-- Filtro por carrera -->
+<form th:action="@{/curso/listar}" method="get">
+    <label>Seleccione una carrera:</label>
+    <select name="carreraId">
+        <option value="">-- Todas las carreras --</option>
+        <option th:each="c : ${carreras}"
+                th:value="${c.id}"
+                th:selected="${carreraId} == ${c.id}"
+                th:text="${c.nombreCarrera}">
+        </option>
+    </select>
+    <button type="submit">Buscar</button>
+</form>
+
+<!-- Tabla de resultados -->
+<table>
+    <thead>
+    <tr>
+        <th>ID Curso</th>
+        <th>Nombre del Curso</th>
+        <th>Ciclo</th>
+        <th>Docente</th>
+        <th>Carrera</th>
+        <th>Facultad</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="curso : ${cursos}">
+        <td th:text="${curso.id}" data-label="ID Curso"></td>
+        <td th:text="${curso.nombreCurso}" data-label="Nombre del Curso"></td>
+        <td th:text="${curso.ciclo}" data-label="Ciclo"></td>
+        <td th:text="${curso.nombreDocente}" data-label="Docente"></td>
+        <td th:text="${curso.carrera.nombreCarrera}" data-label="Carrera"></td>
+        <td th:text="${curso.carrera.facultad}" data-label="Facultad"></td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(cursos)}">
+        <td colspan="6">No se encontraron cursos para esta carrera.</td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
